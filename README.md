@@ -15,6 +15,7 @@ carpeta.
 | APE 4 | Asignación distribuida de pedidos con Python, IPC y TCP | [`APE 4/README.md`](<./APE 4/README.md>) |
 | APE 5 | MQTT, SQLite y puente MQTT → RabbitMQ | [`APE 5/README.md`](<./APE 5/README.md>) |
 | APE 6 | Microservicios Spring Boot consumidores de RabbitMQ | [`APE 6/README.md`](<./APE 6/README.md>) |
+| APE 10 | Algoritmo de Elección de Coordinador (Bully) | [`APE 10/`](<./APE 10/>) |
 
 ## APE 1: análisis de arquitecturas distribuidas
 
@@ -218,5 +219,21 @@ cd "APE 6/practica6"
 docker compose -f docker-compose-rabbitmq.yml down
 ```
 
-> Las carpetas `APE 3`, `APE 4`, `APE 5` y `APE 6` son copias agregadas. No sustituyen
+> Las carpetas `APE 3`, `APE 4`, `APE 5`, `APE 6` y `APE 10` son copias agregadas. No sustituyen
 > ni eliminan las carpetas originales que están fuera de este repositorio.
+
+## APE 10: Algoritmo de Elección de Coordinador (Bully)
+
+La implementación está en [`APE 10/`](<./APE 10/>). El sistema utiliza Docker para
+simular 5 procesos distribuidos, donde P5 es el coordinador inicial. Se
+simula la falla de P5 y P2 inicia el algoritmo Bully.
+
+Requisitos: Docker Engine, Java JDK 21.
+
+Para ejecutar la simulación:
+
+```bash
+cd "APE 10"
+docker build -t practica-bully .
+docker run --rm practica-bully
+```

@@ -16,6 +16,7 @@ carpeta.
 | APE 5 | MQTT, SQLite y puente MQTT → RabbitMQ | [`APE 5/README.md`](<./APE 5/README.md>) |
 | APE 6 | Microservicios Spring Boot consumidores de RabbitMQ | [`APE 6/README.md`](<./APE 6/README.md>) |
 | APE 10 | Algoritmo de Elección de Coordinador (Bully) | [`APE 10/`](<./APE 10/>) |
+| APE 11 | Simulación de consenso BFT para órdenes | [`APE 11/ecommerce-distribuido/README.md`](<./APE 11/ecommerce-distribuido/README.md>) |
 
 ## APE 1: análisis de arquitecturas distribuidas
 
@@ -219,7 +220,7 @@ cd "APE 6/practica6"
 docker compose -f docker-compose-rabbitmq.yml down
 ```
 
-> Las carpetas `APE 3`, `APE 4`, `APE 5`, `APE 6` y `APE 10` son copias agregadas. No sustituyen
+> Las carpetas `APE 3`, `APE 4`, `APE 5`, `APE 6`, `APE 10` y `APE 11` son copias agregadas. No sustituyen
 > ni eliminan las carpetas originales que están fuera de este repositorio.
 
 ## APE 10: Algoritmo de Elección de Coordinador (Bully)
@@ -237,3 +238,37 @@ cd "APE 10"
 docker build -t practica-bully .
 docker run --rm practica-bully
 ```
+
+## APE 11: simulación de consenso BFT
+
+La copia del proyecto está en
+[`APE 11/ecommerce-distribuido/`](<./APE 11/ecommerce-distribuido/>). La práctica
+implementa una simulación académica de intercambio de votos entre nodos
+honestos y bizantinos; no altera el flujo de órdenes del sistema.
+
+Requisitos: Java JDK 21. El proyecto incluye Maven Wrapper.
+
+Para ejecutar los cuatro escenarios:
+
+```bash
+cd "APE 11/ecommerce-distribuido/backend/ms-ordenes"
+bash ./mvnw compile -DskipTests
+bash ./mvnw exec:java \
+  -Dexec.mainClass="com.ecommerce.ordenes.consenso.BFTTestAudit" \
+  -Dexec.classpathScope=compile \
+  -Dmaven.test.skip=true
+```
+
+La simulación reporta si se cumple `N >= 3f + 1`, además de los votos honestos
+y la decisión alcanzada. Para filtrar únicamente la evidencia de la Parte 3:
+
+```bash
+bash ./mvnw exec:java \
+  -Dexec.mainClass="com.ecommerce.ordenes.consenso.BFTTestAudit" \
+  -Dexec.classpathScope=compile \
+  -Dmaven.test.skip=true |
+  sed -n '/ESCENARIO: Parte 3 Escenario D/,/^$/p'
+```
+
+La documentación y los resultados esperados están en
+[`APE 11/ecommerce-distribuido/README.md`](<./APE 11/ecommerce-distribuido/README.md>).

@@ -15,6 +15,8 @@ carpeta.
 | APE 4 | Asignación distribuida de pedidos con Python, IPC y TCP | [`APE 4/README.md`](<./APE 4/README.md>) |
 | APE 5 | MQTT, SQLite y puente MQTT → RabbitMQ | [`APE 5/README.md`](<./APE 5/README.md>) |
 | APE 6 | Microservicios Spring Boot consumidores de RabbitMQ | [`APE 6/README.md`](<./APE 6/README.md>) |
+| APE 7 | Análisis comparativo de algoritmos de sincronización | [`APE 7/README.md`](<./APE 7/README.md>) |
+| APE 9 | Implementación de algoritmos de exclusión mutua | [`APE 9/README.md`](<./APE 9/README.md>) |
 | APE 10 | Algoritmo de Elección de Coordinador (Bully) | [`APE 10/`](<./APE 10/>) |
 | APE 11 | Simulación de consenso BFT para órdenes | [`APE 11/ecommerce-distribuido/README.md`](<./APE 11/ecommerce-distribuido/README.md>) |
 
@@ -220,8 +222,50 @@ cd "APE 6/practica6"
 docker compose -f docker-compose-rabbitmq.yml down
 ```
 
-> Las carpetas `APE 3`, `APE 4`, `APE 5`, `APE 6`, `APE 10` y `APE 11` son copias agregadas. No sustituyen
+> Las carpetas `APE 3`, `APE 4`, `APE 5`, `APE 6`, `APE 7`, `APE 9`, `APE 10` y `APE 11` son copias agregadas. No sustituyen
 > ni eliminan las carpetas originales que están fuera de este repositorio.
+
+## APE 7: análisis comparativo de algoritmos de sincronización
+
+Esta actividad es teórica y se entrega como reporte PDF en
+[`APE 7/APE7_Grupo4.pdf`](<./APE 7/APE7_Grupo4.pdf>). El informe aborda
+concurrencia, sección crítica, exclusión mutua, espera activa y deadlock;
+explica y compara Peterson y Dekker; y analiza mutexes, semáforos, monitores,
+spinlocks y Ricart-Agrawala. Incluye metodología, respuestas a preguntas de
+control, conclusiones, recomendaciones y bibliografía.
+
+No contiene código ejecutable ni requiere instalar herramientas. Para revisar
+el trabajo, abre el PDF con cualquier lector. La descripción está en
+[`APE 7/README.md`](<./APE 7/README.md>).
+
+## APE 9: implementación de algoritmos de exclusión mutua
+
+La práctica incluye la guía y el reporte en [`APE 9/APE9.pdf`](<./APE 9/APE9.pdf>) y el
+programa [`APE 9/algoritmos_exclusion.py`](<./APE 9/algoritmos_exclusion.py>).
+La simulación compara tres mecanismos de acceso a una sección crítica entre
+tres nodos: servidor centralizado, Ricart-Agrawala con relojes lógicos y anillo
+de token. También permite ejecutar un experimento de inanición y observar
+cuántas veces accede cada nodo y cuánto espera.
+
+Requisitos: Python 3.8 o superior. No necesita paquetes externos. Desde la
+raíz del repositorio, inicia el menú con:
+
+```bash
+python3 "APE 9/algoritmos_exclusion.py"
+```
+
+En Windows puedes usar:
+
+```powershell
+python "APE 9/algoritmos_exclusion.py"
+```
+
+Elige una opción (`1` a `4`) en el menú y espera a que finalice la simulación.
+El orden de los mensajes y las esperas varían entre ejecuciones porque se
+utilizan pausas aleatorias. La guía presenta la metodología y los resultados
+del experimento de inanición; también señala los espacios donde deben
+incorporarse capturas de consola. El detalle de ejecución está en
+[`APE 9/README.md`](<./APE 9/README.md>).
 
 ## APE 10: Algoritmo de Elección de Coordinador (Bully)
 

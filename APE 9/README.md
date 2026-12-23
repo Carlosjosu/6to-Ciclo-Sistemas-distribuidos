@@ -6,14 +6,20 @@ crítica entre tres nodos mediante procesos y colas de mensajes.
 
 ## Contenido
 
-- `APE9.pdf`: guía e informe de la práctica, con el procedimiento, observaciones
-  y evidencias del trabajo.
+- `APE9.pdf`: guía y reporte con el procedimiento, el análisis y los resultados
+  del experimento de inanición. La guía indica que se deben agregar las
+  capturas originales de consola en los espacios de evidencia.
 - `algoritmos_exclusion.py`: programa interactivo que implementa:
-  1. Servidor centralizado.
-  2. Ricart-Agrawala, con marcas de tiempo lógicas.
-  3. Anillo de token.
-  4. Experimento de inanición en el anillo de token, con resumen de accesos y
-     tiempos de espera.
+  1. **Servidor centralizado:** un proceso coordinador concede el acceso a la
+     sección crítica a cada nodo y recibe su aviso de liberación.
+  2. **Ricart-Agrawala:** tres nodos intercambian solicitudes y respuestas;
+     las marcas de tiempo lógicas y el identificador del nodo ordenan las
+     solicitudes concurrentes.
+  3. **Anillo de token:** el permiso circula entre los tres nodos mediante un
+     token.
+  4. **Experimento de inanición:** el token sigue circulando mientras los
+     nodos realizan solicitudes con distinta frecuencia; al final se resumen
+     los accesos y los tiempos de espera.
 
 ## Requisitos
 
@@ -23,22 +29,30 @@ crítica entre tres nodos mediante procesos y colas de mensajes.
 
 ## Ejecución
 
-Desde esta carpeta, ejecuta:
+Desde la raíz del repositorio, ejecuta:
 
 ```bash
-python3 algoritmos_exclusion.py
+python3 "APE 9/algoritmos_exclusion.py"
 ```
 
 En Windows también puedes usar:
 
 ```powershell
-python algoritmos_exclusion.py
+python "APE 9/algoritmos_exclusion.py"
+```
+
+También puedes cambiar primero a esta carpeta y ejecutar el archivo por su
+nombre:
+
+```bash
+cd "APE 9"
+python3 algoritmos_exclusion.py
 ```
 
 El programa mostrará un menú. Escribe `1`, `2`, `3` o `4` para ejecutar la
-simulación correspondiente y espera a que los procesos terminen. Las pausas y
-el orden de los mensajes varían entre ejecuciones porque se usan retardos
-aleatorios.
+simulación correspondiente y espera a que los procesos terminen. Las opciones
+1 a 4 son independientes; ejecútalas por separado. Las pausas y el orden de
+los mensajes varían entre ejecuciones porque se usan retardos aleatorios.
 
 ## Notas
 

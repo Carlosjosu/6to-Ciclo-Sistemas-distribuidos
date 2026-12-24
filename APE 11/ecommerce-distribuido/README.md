@@ -200,8 +200,3 @@ npm run build
 - Los pagos son simulados mediante `simularPago`.
 - No hay JWT.
 - Las pruebas de integración están pendientes.
-
-## Uso de IA
-
-Consulte la Declaratoria de IA del grupo para conocer el uso de herramientas de
-inteligencia artificial en este proyecto.

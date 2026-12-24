@@ -12,6 +12,5 @@ se generan localmente sin borrar los archivos fuente.
 Si no existe una imagen local válida, el seed genera una imagen clara de
 respaldo con el icono textual de la categoría y el nombre del producto.
 
-Las descripciones, pesos y especificaciones de esta carga son datos de ficha
-generados con IA, solo para demostración; no representan fichas comerciales
-oficiales.
+Las descripciones, pesos y especificaciones de esta carga son datos de
+demostración; no representan fichas comerciales oficiales.

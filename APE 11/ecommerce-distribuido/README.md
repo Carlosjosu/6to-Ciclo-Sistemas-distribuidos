@@ -21,11 +21,22 @@ es el total de nodos y `f` la cantidad de nodos bizantinos.
 
 ### Ejecutar los escenarios
 
-Desde `backend/ms-ordenes/`:
+Desde `backend/ms-ordenes/` (puedes usar `mvn` o el wrapper `./mvnw` incluido;
+en Windows `.\mvnw.cmd`):
 
 ```bash
 mvn compile -DskipTests
 mvn exec:java \
+  -Dexec.mainClass="com.ecommerce.ordenes.consenso.BFTTestAudit" \
+  -Dexec.classpathScope=compile \
+  -Dmaven.test.skip=true
+```
+
+Con el wrapper:
+
+```bash
+bash ./mvnw compile -DskipTests
+bash ./mvnw exec:java \
   -Dexec.mainClass="com.ecommerce.ordenes.consenso.BFTTestAudit" \
   -Dexec.classpathScope=compile \
   -Dmaven.test.skip=true
@@ -116,7 +127,36 @@ Los bindings y routing keys están en
 
 Desde `ecommerce-distribuido/`:
 
-1. Inicie PostgreSQL y RabbitMQ. Ejemplo para RabbitMQ:
+1. Copie `.env.example` a `.env` y ajuste `POSTGRES_PASSWORD`,
+   `DB_PORT`, `RABBITMQ_PASSWORD` y las URLs si cambia puertos. El archivo
+   `.env` no se sube. **Las aplicaciones Spring Boot no leen `.env`
+   automáticamente**: antes de arrancar cada servicio expórtelo en la terminal:
+
+   ```bash
+   cp .env.example .env
+   # Editar .env con valores locales
+   set -a
+   source .env
+   set +a
+   ```
+
+2. Inicie PostgreSQL 16 y cree el rol y las bases. Con PostgreSQL local en
+   ejecución:
+
+   ```bash
+   sudo -u postgres psql -c "CREATE ROLE ecommerce LOGIN PASSWORD 'cambia_esta_clave';"
+   psql -h localhost -p "${DB_PORT:-5432}" -U ecommerce -d postgres \
+     -f infrastructure/postgres/crear_bases.sql
+   ```
+
+   El script crea `catalogo_db`, `ordenes_db`, `carrito_db`, `usuarios_db` y
+   `notificaciones_db`. Los `application.yml` usan `5432` por defecto; si en
+   `.env` eliges `5433`, exporta `DB_PORT` (o cambia el valor) para que los
+   servicios conecten al puerto correcto.
+
+3. Inicie RabbitMQ (puede ser con Docker o instalación local) e importe la
+   topología de `infrastructure/rabbitmq/definitions.json` desde el panel de
+   administración. Ejemplo con Docker, usando las variables ya exportadas:
 
    ```bash
    docker run -d --name rabbitmq -p 5672:5672 -p 15672:15672 \
@@ -124,21 +164,25 @@ Desde `ecommerce-distribuido/`:
      -e RABBITMQ_DEFAULT_PASS="$RABBITMQ_PASSWORD" rabbitmq:3.13-management
    ```
 
-   Cree el rol `ecommerce` y ejecute
-   `infrastructure/postgres/crear_bases.sql` con `psql`.
-2. Copie `.env.example` a `.env` y defina `POSTGRES_PASSWORD` y
-   `RABBITMQ_PASSWORD`. El archivo `.env` no se sube.
-3. Arranque en este orden:
-   `ms-catalogo`, `ms-ordenes`, `ms-usuarios`, `ms-carrito` (consulte
-   [backend/ms-carrito/docker-compose.yml](./backend/ms-carrito/docker-compose.yml)),
-   `api-gateway` y luego el frontend:
+   En <http://localhost:15672> (*Overview → Import definitions*) importa
+   `infrastructure/rabbitmq/definitions.json`.
+
+4. Arranque los servicios en este orden, cada uno en su propia terminal con las
+   variables exportadas: `ms-catalogo`, `ms-ordenes`, `ms-usuarios`,
+   `ms-carrito` (ver [backend/ms-carrito/docker-compose.yml](./backend/ms-carrito/docker-compose.yml);
+   requiere `export POSTGRES_PASSWORD='una-clave-local'` junto con
+   `docker compose up --build`), `api-gateway` y luego el frontend:
 
    ```bash
    cd frontend
    npm install
    npm run dev
    ```
-4. Cargue datos de demostración:
+
+   Para `ms-carrito`, su compose usa un contenedor PostgreSQL propio en el
+   puerto interno `5432` y el servicio se publica en `8083`.
+
+5. Cargue datos de demostración con el gateway activo:
 
    ```bash
    bash infrastructure/seed/cargar-productos.sh
@@ -146,7 +190,7 @@ Desde `ecommerce-distribuido/`:
 
    Use `--reimagenes` para reemplazar imágenes. Las fotos locales deben estar
    en `infrastructure/seed/imagenes/` con nombre `<SKU>.jpg`, `.png` o `.webp`.
-5. Abra siempre http://localhost:5173. El Gateway solo permite ese origen por CORS.
+6. Abra siempre http://localhost:5173. El Gateway solo permite ese origen por CORS.
 
 ## Puesta en marcha en Windows
 
@@ -174,9 +218,10 @@ Desde `ecommerce-distribuido/`:
 
 ## Cuenta y correo
 
-La cuenta de demostración es `admin@unl.edu.ec`. La contraseña la define
-`ms-usuarios`; no se repite aquí porque no está documentada en su README.
-Todos los correos deben terminar en `@unl.edu.ec`.
+La cuenta de demostración es `admin@unl.edu.ec`. `ms-usuarios` la crea al
+iniciar (si no existe) con la contraseña inicial `admin`; cámbiala en cualquier
+entorno que no sea de demostración local. Todos los correos deben terminar en
+`@unl.edu.ec`.
 
 ## Pruebas
 

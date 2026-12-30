@@ -31,12 +31,34 @@ flowchart LR
     end
 ```
 
+## Descarga del proyecto
+
+```bash
+git clone https://github.com/Carlosjosu/6to-Ciclo-Sistemas-distribuidos.git
+cd 6to-Ciclo-Sistemas-distribuidos
+cd "APE 6"
+```
+
 ## Requisitos
 
-- Docker con Docker Compose
-- Python 3.10 o superior
-- JDK 21 y Maven (Parte 2)
-- Puertos libres: `1883`, `9001`, `5672`, `15672` y `8080`
+- Sistema operativo de referencia: Linux Mint o Ubuntu (también funciona en Windows/macOS con Docker Desktop).
+- Docker con Docker Compose.
+- Python 3.10 o superior.
+- JDK 21 y Maven (Parte 2).
+- Puertos libres: `1883`, `9001`, `5672`, `15672` y `8080`.
+- Para el despliegue en 4 PCs: 4 equipos en la misma red (o máquinas virtuales con red puente) y conectividad a los puertos indicados en cada sección.
+
+Instalación base en Linux Mint/Ubuntu:
+
+```bash
+sudo apt update
+sudo apt install git python3 python3-venv python3-pip openjdk-21-jdk maven docker.io docker-compose-plugin
+sudo systemctl enable --now docker
+java -version
+mvn -version
+python3 --version
+docker compose version
+```
 
 ## Preparación
 
@@ -44,13 +66,21 @@ Desde la carpeta `APE 6`, crea una sola vez el entorno virtual de Python en la
 raíz. Lo usan las dos partes:
 
 ```bash
-cd "6to-Ciclo-Sistemas-distribuidos/APE 6"
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r practica5/requirements.txt
 ```
 
 Cada proceso se detiene con `Ctrl+C`.
+
+### Configuración que puede requerir cambios
+
+- **Credenciales RabbitMQ Parte 1:** `guest`/`guest` en `practica5/docker-compose.yml` y `practica5/mqtt_rabbitmq_bridge.py`.
+- **Credenciales RabbitMQ Parte 2:** `admin`/`admin123` definidas en `practica6/docker-compose-rabbitmq.yml`, `practica6/mqtt_rabbitmq_bridge.py` y `practica6/fleet-monitor/src/main/resources/application.properties`. Cámbialas si publicas el servicio fuera de una red de laboratorio.
+- **Host de RabbitMQ en Spring Boot:** variable `RABBIT_HOST` (valor por defecto `localhost`); en el despliegue con varias PCs debe ser la IP de la PC 1.
+- **Broker MQTT y RabbitMQ en el puente:** constantes `MQTT_BROKER` y `RABBIT_HOST` en `practica6/mqtt_rabbitmq_bridge.py` (y equivalentes en `practica5`). Están fijadas a `localhost`; el despliegue sugerido ejecuta el puente en la misma PC que los brokers.
+- **Perfiles del microservicio:** `gps`, `alertas`, `notificaciones` y `api`. Si no se especifica ninguno, se activan `gps,alertas,api` (ejecución de la Parte 2 en un solo proceso).
+- **Puerto HTTP del servicio:** `8080` por defecto en Spring Boot.
 
 ---
 
@@ -523,7 +553,7 @@ $env:RABBIT_HOST="IP_PC1"; mvn spring-boot:run "-Dspring-boot.run.profiles=notif
 Cada servicio muestra al iniciar `The following 1 profile is active: "gps"` (o el perfil que
 corresponda) y `Created new connection: ... amqp://admin@IP_PC1:5672/`.
 
-**PC 1: flujo de datos.** En dos terminales, con el entorno virtual activado:
+**PC 1: flujo de datos.** En dos terminales, con el entorno virtual activado y desde la carpeta `APE 6`:
 
 ```bash
 python practica6/mqtt_rabbitmq_bridge.py
@@ -636,7 +666,7 @@ La opción `-p fleet-<perfil>` le da a cada microservicio su propio proyecto de 
 ella, en la PC 1 el microservicio compartiría el proyecto `practica6` con RabbitMQ y Compose
 lo mostraría como contenedor huérfano.
 
-**PC 1: flujo de datos.** En dos terminales, con el entorno virtual activado:
+**PC 1: flujo de datos.** En dos terminales, con el entorno virtual activado y desde la carpeta `APE 6`:
 
 ```bash
 python practica6/mqtt_rabbitmq_bridge.py
@@ -674,6 +704,16 @@ PERFIL=gps RABBIT_HOST=IP_PC1 docker compose -p fleet-gps -f docker-compose-serv
 > Falta repetir la prueba en las 4 PCs físicas.
 
 ---
+
+# Solución de problemas habitual
+
+- **`Bind for 0.0.0.0:5672 failed: port is already allocated`:** el RabbitMQ de `practica5` sigue activo. Apágalo con `cd practica5 && docker compose down` antes de levantar el de `practica6`, o viceversa; ambos usan el mismo nombre de contenedor y puerto.
+- **`ACCESS_REFUSED` en el puente o Spring Boot:** las credenciales no coinciden con el broker activo. La Parte 1 usa `guest` y la Parte 2 `admin`/`admin123`. Verifica qué compose está levantado y reinicia el proceso con el archivo correspondiente.
+- **Spring Boot no arranca por `JAVA_HOME` o versión de Java:** instala JDK 21 y define `JAVA_HOME` (por ejemplo `export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64`) antes de `mvn spring-boot:run`.
+- **`Connection refused` a RabbitMQ desde otra PC:** usa la IP real de la PC 1 en `RABBIT_HOST`, abre los puertos `5672` y `15672` en su firewall y confirma desde la otra PC con `curl` o el navegador.
+- **`ModuleNotFoundError` de `paho`/`pika`:** activa el entorno virtual de `APE 6` e instala `practica5/requirements.txt`.
+- **El panel `http://IP_PC1:15672` no abre desde otras PCs:** falto abrir el puerto en el firewall o la red no permite tráfico entre equipos.
+- **Docker Compose de un microservicio muestra contenedores huérfanos en la PC 1:** usa siempre `-p fleet-<perfil>` como se indica en el despliegue Docker.
 
 # Estructura del repositorio
 
